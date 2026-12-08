@@ -1,5 +1,5 @@
 /* Vandaag (home screen) and Meer */
-.vd-date { margin: 4px 4px 0; color: var(--muted); font-size: 15px; font-weight: 600; text-transform: capitalize; }
+.vd-date { margin: 4px 4px 0; color: var(--muted); font-size: 15px; font-weight: 600; }
 .vd-card { background: var(--card); border-radius: 14px; padding: 4px 0 12px; margin-bottom: 12px; cursor: pointer; }
 .vd-card:active { background: color-mix(in srgb, var(--card) 92%, var(--text)); }
 .vd-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 6px; font-weight: 700; font-size: 17px; }
@@ -55,8 +55,10 @@
 .vd-place { display: flex; flex-direction: column; color: var(--text); }
 .vd-place span { font-size: 14px; }
 
-.vd-more-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.vd-more-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; position: relative; }
+.vd-more-row + .vd-more-row::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; border-top: .5px solid var(--sep); }
+.vd-more-row:active { background: var(--field); }
 .vd-more-row > .icon:first-child { width: 24px; height: 24px; color: var(--accent); }
-.vd-more-row > span { flex: 1; }
+.vd-more-row > span:not(.icon) { flex: 1; }
 .vd-more-row > .icon:last-child { width: 16px; height: 16px; color: var(--muted); }
 .vd-more-settings { margin-top: 24px; }

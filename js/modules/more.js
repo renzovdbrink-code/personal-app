@@ -10,7 +10,7 @@ export default {
   icon: 'more',
   render(view) {
     const rest = modules.filter(m => !TABS.includes(m.id));
-    const row = (href, ic, title) => h('a', { class: 'row vd-more-row', href }, icon(ic), h('span', {}, title), icon('vdChev'));
+    const row = (href, ic, title) => h('a', { class: 'vd-more-row', href }, icon(ic), h('span', {}, title), icon('vdChev'));
     view.append(
       h('header', { class: 'nav' }),
       h('div', { class: 'page vd' },

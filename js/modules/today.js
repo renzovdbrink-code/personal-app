@@ -282,7 +282,7 @@ function renderHome(view) {
     h('header', { class: 'nav' }, h('span'),
       h('a', { class: 'nav-btn icon-only', href: '#/settings', 'aria-label': 'Instellingen' }, icon('gear'))),
     h('div', { class: 'page vd' },
-      h('p', { class: 'vd-date' }, date),
+      h('p', { class: 'vd-date' }, date[0].toUpperCase() + date.slice(1)),
       h('h1', { class: 'large-title' }, greeting()),
       weatherCard(),
       agendaCard(),
