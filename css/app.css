@@ -1,0 +1,93 @@
+:root {
+  --bg: #f2f2f7; --card: #fff; --text: #000; --muted: #8a8a8e; --sep: #c6c6c8;
+  --accent: #e0a800; --danger: #ff3b30; --field: #e3e3e8;
+  --safe-top: env(safe-area-inset-top); --safe-bottom: env(safe-area-inset-bottom);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #000; --card: #1c1c1e; --text: #fff; --muted: #8d8d93; --sep: #38383a; --accent: #ffd60a; --field: #1c1c1e; }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 17px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+
+#app { min-height: 100%; display: flex; flex-direction: column; }
+#view { flex: 1; display: flex; flex-direction: column; }
+
+.icon { display: inline-flex; width: 24px; height: 24px; }
+.icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Top bar */
+.nav { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center;
+  padding: calc(var(--safe-top) + 6px) 8px 6px; min-height: calc(var(--safe-top) + 44px);
+  background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+#view:has(.editor-page) .nav, #view:has(.editor-page) .toolbar { background: color-mix(in srgb, var(--card) 85%, transparent); }
+.nav-btn { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-size: 17px; padding: 6px; min-height: 44px; }
+.nav-btn.icon-only { width: 44px; justify-content: center; }
+.nav-btn .icon { width: 26px; height: 26px; }
+
+/* Bottom toolbar */
+.toolbar { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
+  padding: 4px 12px calc(var(--safe-bottom) + 4px);
+  background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: .5px solid var(--sep); }
+.toolbar-label { text-align: center; font-size: 12px; color: var(--text); }
+
+.page { flex: 1; padding: 0 16px 24px; }
+.large-title { font-size: 34px; font-weight: 700; margin: 0 4px 8px; letter-spacing: .3px; }
+.section-title { font-size: 20px; font-weight: 700; margin: 20px 4px 8px; }
+.muted { color: var(--muted); } .small { font-size: 13px; margin: 8px 4px; }
+.empty { text-align: center; color: var(--muted); margin-top: 60px; }
+
+.search { display: flex; align-items: center; gap: 6px; background: var(--field); border-radius: 10px; padding: 0 8px; margin-bottom: 8px; color: var(--muted); }
+.search .icon { width: 18px; height: 18px; }
+.search input { flex: 1; border: 0; background: none; font: inherit; color: var(--text); padding: 8px 0; outline: none; }
+
+/* Grouped list */
+.group { background: var(--card); border-radius: 10px; overflow: hidden; }
+.row { display: block; padding: 10px 16px; position: relative; }
+.row + .row::before, .list-btn + .list-btn::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--sep); }
+.row:active, .list-btn:active { background: var(--field); }
+.row-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+.row-title .icon { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.row-sub { display: flex; gap: 8px; font-size: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.row-date { color: var(--text); opacity: .75; }
+.row-badge { color: var(--accent); }
+.row-preview { overflow: hidden; text-overflow: ellipsis; }
+.list-btn { display: block; width: 100%; text-align: left; padding: 12px 16px; color: var(--accent); position: relative; }
+
+/* Editor */
+#view:has(.editor-page) { background: var(--card); }
+.editor-page { padding: 0 20px 40vh; }
+.editor-date { text-align: center; font-size: 13px; color: var(--muted); margin: 4px 0 12px; }
+.editor { min-height: 60vh; cursor: text; }
+.block { display: flex; align-items: flex-start; gap: 10px; }
+.block textarea { flex: 1; display: block; width: 100%; border: 0; outline: none; resize: none; overflow: hidden;
+  background: none; color: var(--text); font: inherit; padding: 4px 0; margin: 0; }
+.block textarea.first { font-size: 28px; font-weight: 700; line-height: 1.2; }
+.block.is-check textarea.first { font-size: 17px; font-weight: 400; line-height: 1.35; }
+.check { flex: none; width: 24px; height: 24px; margin-top: 3px; border-radius: 50%; border: 1.5px solid var(--muted); position: relative; }
+.check.done { background: var(--accent); border-color: var(--accent); }
+.check.done::after { content: ""; position: absolute; left: 7px; top: 3px; width: 6px; height: 11px;
+  border: solid #fff; border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); }
+.block.is-done textarea { color: var(--muted); text-decoration: line-through; }
+
+/* Action sheet */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; animation: fade .15s; }
+.sheet { width: 100%; padding: 8px 8px calc(var(--safe-bottom) + 8px); animation: up .2s ease-out; }
+.sheet-group { background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 14px; overflow: hidden; margin-bottom: 8px; }
+.sheet-btn { display: block; width: 100%; padding: 16px; font-size: 19px; color: var(--accent); text-align: center; position: relative; }
+.sheet-group .sheet-btn + .sheet-btn { border-top: .5px solid var(--sep); }
+.sheet-btn.danger { color: var(--danger); }
+.sheet-cancel { background: var(--card); border-radius: 14px; font-weight: 600; }
+@keyframes fade { from { opacity: 0; } } @keyframes up { from { transform: translateY(100%); } }
+
+/* Tab bar (shown once more modules exist) */
+#tabbar { position: sticky; bottom: 0; display: flex; justify-content: space-around; padding: 6px 0 calc(var(--safe-bottom) + 2px);
+  background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: .5px solid var(--sep); }
+.tab { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--muted); }
+.tab.active { color: var(--accent); }

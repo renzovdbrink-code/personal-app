@@ -1,0 +1,12 @@
+// The list of modules (tabs) in the app.
+// To add a feature later (recipes, workouts, todos), create js/modules/<name>.js
+// exporting { id, title, icon, render(view, params) } and add it here.
+// The tab bar appears automatically once there is more than one module.
+import notes from './notes.js';
+
+export default [
+  notes,
+  // recipes,   // meals -> shopping list sorted by aisle
+  // workouts,  // progress tracking + coach
+  // todos,     // prioritized personal todo list
+];
