@@ -3,10 +3,13 @@
 // exporting { id, title, icon, render(view, params) } and add it here.
 // The tab bar appears automatically once there is more than one module.
 import notes from './notes.js';
+import recipes from './recipes.js';
+import shopping from './shopping.js';
 
 export default [
   notes,
-  // recipes,   // meals -> shopping list sorted by aisle
+  recipes,
+  shopping,
   // workouts,  // progress tracking + coach
   // todos,     // prioritized personal todo list
 ];

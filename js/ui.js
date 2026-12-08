@@ -39,7 +39,7 @@ export function actionSheet(options) {
           class: 'sheet-btn' + (o.danger ? ' danger' : ''),
           onclick: () => { close(); o.action(); },
         }, o.label))),
-      h('button', { class: 'sheet-btn sheet-cancel', onclick: close }, 'Cancel')));
+      h('button', { class: 'sheet-btn sheet-cancel', onclick: close }, 'Annuleer')));
   document.body.append(sheet);
 }
 
@@ -47,8 +47,8 @@ export function formatDate(ts) {
   const d = new Date(ts), now = new Date();
   const sameDay = d.toDateString() === now.toDateString();
   const yesterday = new Date(now - 864e5).toDateString() === d.toDateString();
-  if (sameDay) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  if (yesterday) return 'Yesterday';
-  if (now - d < 6 * 864e5) return d.toLocaleDateString([], { weekday: 'long' });
-  return d.toLocaleDateString();
+  if (sameDay) return d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  if (yesterday) return 'Gisteren';
+  if (now - d < 6 * 864e5) return d.toLocaleDateString('nl-NL', { weekday: 'long' });
+  return d.toLocaleDateString('nl-NL');
 }

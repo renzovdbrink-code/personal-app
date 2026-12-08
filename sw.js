@@ -1,10 +1,11 @@
 // Offline support: serve the app from cache, refresh the cache in the background.
 // Bump VERSION when you change files so phones pick up the new version.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `notes-${VERSION}`;
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css',
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'css/groceries.css',
   'js/app.js', 'js/settings.js', 'js/store.js', 'js/ui.js', 'js/modules/index.js', 'js/modules/notes.js',
+  'js/modules/recipes.js', 'js/modules/shopping.js', 'js/modules/groceries.js', 'js/modules/groceries-ui.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 

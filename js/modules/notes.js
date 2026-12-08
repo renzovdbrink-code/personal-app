@@ -18,7 +18,7 @@ const isEmpty = note => !plain(note).trim();
 
 function titleAndPreview(note) {
   const lines = plain(note).split('\n').map(s => s.trim()).filter(Boolean);
-  return { title: lines[0] || 'New Note', preview: lines.slice(1).join(' ') || 'No additional text' };
+  return { title: lines[0] || 'Nieuwe notitie', preview: lines.slice(1).join(' ') || 'Geen extra tekst' };
 }
 
 function checklistStats(note) {
@@ -56,11 +56,11 @@ function renderList(view) {
     ] : [];
 
     list.replaceChildren(
-      ...section(pinned.length ? 'Pinned' : null, pinned),
-      ...section(pinned.length && rest.length ? 'Notes' : null, rest),
-      all.length ? '' : h('p', { class: 'empty' }, q ? 'No results' : 'No notes yet. Tap the pencil to write one.'),
+      ...section(pinned.length ? 'Vastgezet' : null, pinned),
+      ...section(pinned.length && rest.length ? 'Notities' : null, rest),
+      all.length ? '' : h('p', { class: 'empty' }, q ? 'Geen resultaten' : 'Nog geen notities. Tik op het potlood om er een te schrijven.'),
     );
-    count.textContent = all.length === 1 ? '1 Note' : `${all.length} Notes`;
+    count.textContent = all.length === 1 ? '1 notitie' : `${all.length} notities`;
   };
 
   const row = note => {
@@ -79,15 +79,15 @@ function renderList(view) {
   view.append(
     h('header', { class: 'nav' },
       h('span'),
-      h('a', { class: 'nav-btn icon-only', href: '#/settings', 'aria-label': 'Settings' }, icon('gear'))),
+      h('a', { class: 'nav-btn icon-only', href: '#/settings', 'aria-label': 'Instellingen' }, icon('gear'))),
     h('div', { class: 'page' },
-      h('h1', { class: 'large-title' }, 'Notes'),
+      h('h1', { class: 'large-title' }, 'Notities'),
       h('label', { class: 'search' }, icon('search'),
-        h('input', { type: 'search', placeholder: 'Search', oninput: e => { query = e.target.value; draw(); } })),
+        h('input', { type: 'search', placeholder: 'Zoek', oninput: e => { query = e.target.value; draw(); } })),
       list),
     h('footer', { class: 'toolbar' },
       h('span'), count,
-      h('button', { class: 'nav-btn icon-only', 'aria-label': 'New note', onclick: newNote }, icon('compose'))),
+      h('button', { class: 'nav-btn icon-only', 'aria-label': 'Nieuwe notitie', onclick: newNote }, icon('compose'))),
   );
   draw();
 }
@@ -123,7 +123,7 @@ function renderEditor(view, id, isNew) {
   };
 
   const draw = () => {
-    dateLine.textContent = new Date(note.updated).toLocaleString([], { dateStyle: 'long', timeStyle: 'short' });
+    dateLine.textContent = new Date(note.updated).toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' });
     body.replaceChildren(...note.blocks.map((b, i) => blockEl(b, i)));
     body.querySelectorAll('textarea').forEach(autosize);
   };
@@ -132,7 +132,7 @@ function renderEditor(view, id, isNew) {
     const ta = h('textarea', {
       rows: 1,
       class: index === 0 ? 'first' : null,
-      placeholder: index === 0 && note.blocks.length === 1 ? 'Start typing…' : null,
+      placeholder: index === 0 && note.blocks.length === 1 ? 'Begin met typen…' : null,
     });
     ta.value = b.text;
     ta.addEventListener('input', () => { b.text = ta.value; autosize(ta); scheduleSave(); });
@@ -141,7 +141,7 @@ function renderEditor(view, id, isNew) {
 
     const box = b.type === 'check'
       ? h('button', {
-          class: 'check' + (b.done ? ' done' : ''), 'aria-label': b.done ? 'Uncheck' : 'Check',
+          class: 'check' + (b.done ? ' done' : ''), 'aria-label': b.done ? 'Vink uit' : 'Vink aan',
           onpointerdown: e => e.preventDefault(), // keep keyboard open
           onclick: () => { b.done = !b.done; save(); draw(); },
         })
@@ -235,32 +235,32 @@ function renderEditor(view, id, isNew) {
   body.addEventListener('click', onBodyTap);
 
   const menu = () => actionSheet([
-    { label: note.pinned ? 'Unpin Note' : 'Pin Note', action: () => { note.pinned = !note.pinned; save(); } },
-    { label: 'Uncheck All Items', action: () => { note.blocks.forEach(b => { if (b.type === 'check') b.done = false; }); save(); draw(); } },
-    { label: 'Move Checked to Bottom', action: () => {
+    { label: note.pinned ? 'Maak los' : 'Zet vast', action: () => { note.pinned = !note.pinned; save(); } },
+    { label: 'Alle vinkjes weghalen', action: () => { note.blocks.forEach(b => { if (b.type === 'check') b.done = false; }); save(); draw(); } },
+    { label: 'Afgevinkt naar onderen', action: () => {
         const unchecked = note.blocks.filter(b => !(b.type === 'check' && b.done));
         note.blocks = [...unchecked, ...note.blocks.filter(b => b.type === 'check' && b.done)];
         save(); draw(); } },
-    { label: 'Delete Checked Items', action: () => {
+    { label: 'Verwijder afgevinkte items', action: () => {
         note.blocks = note.blocks.filter(b => !(b.type === 'check' && b.done));
         if (!note.blocks.length) note.blocks.push(textBlock());
         save(); draw(); } },
-    navigator.share && { label: 'Share', action: () => navigator.share({ text: shareText(note) }).catch(() => {}) },
-    { label: 'Delete Note', danger: true, action: () => { notes.remove(note.id); note = null; location.hash = '#/notes'; } },
+    navigator.share && { label: 'Deel', action: () => navigator.share({ text: shareText(note) }).catch(() => {}) },
+    { label: 'Verwijder notitie', danger: true, action: () => { notes.remove(note.id); note = null; location.hash = '#/notes'; } },
   ].filter(Boolean));
 
   view.append(
     h('header', { class: 'nav' },
-      h('a', { class: 'nav-btn', href: '#/notes' }, icon('back'), 'Notes'),
-      h('button', { class: 'nav-btn icon-only', 'aria-label': 'More', onclick: menu }, icon('more'))),
+      h('a', { class: 'nav-btn', href: '#/notes' }, icon('back'), 'Notities'),
+      h('button', { class: 'nav-btn icon-only', 'aria-label': 'Meer', onclick: menu }, icon('more'))),
     h('div', { class: 'page editor-page' }, dateLine, body),
     h('footer', { class: 'toolbar' },
       h('button', {
-        class: 'nav-btn icon-only', 'aria-label': 'Checklist',
+        class: 'nav-btn icon-only', 'aria-label': 'Lijstje',
         onpointerdown: e => e.preventDefault(), onclick: toggleChecklist,
       }, icon('checklist')),
       h('span'),
-      h('button', { class: 'nav-btn icon-only', 'aria-label': 'New note', onclick: () => { flush(); newNote(); } }, icon('compose'))),
+      h('button', { class: 'nav-btn icon-only', 'aria-label': 'Nieuwe notitie', onclick: () => { flush(); newNote(); } }, icon('compose'))),
   );
   draw();
   if (isNew) focusBlock(note.blocks[0].id);
@@ -277,7 +277,7 @@ function shareText(note) {
 
 export default {
   id: 'notes',
-  title: 'Notes',
+  title: 'Notities',
   icon: 'note',
   render(view, params) {
     if (params[0]) {
