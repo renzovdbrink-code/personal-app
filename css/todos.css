@@ -67,3 +67,7 @@
 .td-timer-time { font-size: 84px; font-weight: 200; font-variant-numeric: tabular-nums; margin: 24px 0 8px; }
 .td-timer-msg { color: var(--muted); min-height: 3em; }
 .td-timer-actions { margin-top: 12px; }
+.td-days { margin-top: 8px; padding: 0; }
+.td-days .td-chip { width: 40px; padding: 6px 0; text-align: center; }
+.td-month { margin-top: 8px; font-size: 15px; }
+.td-daynum { width: 70px; background: var(--card); border: 0; border-radius: 10px; padding: 8px 10px; font: inherit; color: var(--text); }

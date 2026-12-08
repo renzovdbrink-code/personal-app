@@ -30,20 +30,70 @@ const QUICK = 30;              // minutes or less counts as a quick win
 const STALE_DAYS = 14;
 const DAY = 864e5;
 
+const WEEKDAYS = [[1, 'ma'], [2, 'di'], [3, 'wo'], [4, 'do'], [5, 'vr'], [6, 'za'], [0, 'zo']];
+const REPEATS = [['', 'Nooit'], ['daily', 'Dagelijks'], ['weekly', 'Wekelijks'], ['monthly', 'Maandelijks']];
+
 const durationLabel = m => (DURATIONS.find(d => d[0] === m) || [0, ''])[1];
-const today = () => new Date().toISOString().slice(0, 10);
+// Dates as local 'YYYY-MM-DD' strings (not UTC, so midnight in Amsterdam is right).
+const dstr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parse = s => new Date(s + 'T00:00');
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return dstr(d); };
+const today = () => dstr(new Date());
 const startOfWeek = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return +d; };
-const doneThisWeek = () => todos.all().filter(t => t.done && t.doneAt >= startOfWeek()).length;
+const startOfMonth = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(1); return +d; };
+// Every completion (one-off or repeating) is logged, so the weekly count includes both.
+const log = t => t.doneLog || (t.done && t.doneAt ? [t.doneAt] : []);
+const doneThisWeek = () => todos.all().reduce((n, t) => n + log(t).filter(x => x >= startOfWeek()).length, 0);
+
+// ---------- Repeating tasks ----------
+// t.repeat: '' | 'daily' | 'weekly' | 'monthly'; t.weekdays: [0..6] (0 = zondag); t.monthDay: 1..31
+// t.nextDue: the next date it is planned. Ticking it off (on any day) moves nextDue to the
+// next planned date after today, so doing Saturday's chores on Friday also counts.
+function nextOccurrence(t, after) {
+  if (t.repeat === 'daily') return addDays(after, 1);
+  if (t.repeat === 'weekly') {
+    const days = t.weekdays && t.weekdays.length ? t.weekdays : [parse(after).getDay()];
+    for (let i = 1; i <= 7; i++) { const s = addDays(after, i); if (days.includes(parse(s).getDay())) return s; }
+  }
+  if (t.repeat === 'monthly') {
+    const d = parse(after), day = t.monthDay || 1;
+    for (let m = 0; m < 3; m++) {
+      const last = new Date(d.getFullYear(), d.getMonth() + m + 1, 0).getDate();
+      const c = dstr(new Date(d.getFullYear(), d.getMonth() + m, Math.min(day, last)));
+      if (c > after) return c;
+    }
+  }
+  return '';
+}
+const doneToday = t => t.repeat && t.lastDone && dstr(new Date(t.lastDone)) === today();
+
+function repeatLabel(t) {
+  if (t.repeat === 'daily') return 'Elke dag';
+  if (t.repeat === 'monthly') return `Elke maand op de ${t.monthDay || 1}e`;
+  const days = (t.weekdays || []);
+  if (days.length === 7) return 'Elke dag';
+  return 'Elke ' + WEEKDAYS.filter(([d]) => days.includes(d)).map(([, l]) => l).join(', ');
+}
+
+function nextLabel(t) {
+  if (!t.nextDue) return null;
+  const days = Math.round((parse(t.nextDue) - parse(today())) / DAY);
+  if (days < 0) return { text: 'Nog te doen', cls: 'late' };
+  if (days === 0) return { text: 'Vandaag', cls: 'soon' };
+  if (days === 1) return { text: 'Morgen', cls: '' };
+  if (days < 7) return { text: parse(t.nextDue).toLocaleDateString('nl-NL', { weekday: 'long' }), cls: '' };
+  return { text: parse(t.nextDue).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }), cls: '' };
+}
 const categories = () => [...new Set([...DEFAULT_CATEGORIES, ...todos.all().map(t => t.category).filter(Boolean)])];
 
 function dueLabel(due) {
   if (!due) return null;
-  const days = Math.round((new Date(due + 'T00:00') - new Date(today() + 'T00:00')) / DAY);
+  const days = Math.round((parse(due) - parse(today())) / DAY);
   if (days < 0) return { text: 'Verlopen', cls: 'late' };
   if (days === 0) return { text: 'Vandaag', cls: 'soon' };
   if (days === 1) return { text: 'Morgen', cls: 'soon' };
-  if (days < 7) return { text: new Date(due).toLocaleDateString('nl-NL', { weekday: 'long' }), cls: 'soon' };
-  return { text: new Date(due).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }), cls: '' };
+  if (days < 7) return { text: parse(due).toLocaleDateString('nl-NL', { weekday: 'long' }), cls: 'soon' };
+  return { text: parse(due).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }), cls: '' };
 }
 
 function staleLabel(t) {
@@ -56,6 +106,18 @@ function staleLabel(t) {
 window.addEventListener('hashchange', () => document.querySelectorAll('.td-overlay').forEach(el => el.remove()));
 
 const nextStep = t => (t.steps || []).find(s => !s.done && s.text.trim());
+
+// First time the module opens: start with Renzo's Saturday chores as an example.
+function seed() {
+  if (localStorage.getItem('pa:todos') !== null) return;
+  const t = { id: uid(), title: 'Huishouden', note: '', importance: 2, minutes: 120, category: 'Huis', due: '',
+    steps: ['Planten water geven', 'Badkamer schoonmaken', 'Toiletten schoonmaken', 'Stofzuigen', 'Afstoffen', 'Met een doekje afnemen']
+      .map(text => ({ id: uid(), text, done: false })),
+    plan: 'Als ik zaterdag ontbeten heb, dan begin ik met de badkamer', reward: '',
+    created: Date.now(), touched: Date.now(), done: false, doneAt: 0, doneLog: [], weekdays: [6] };
+  setRepeat(t, 'weekly');
+  todos.put(t);
+}
 
 function newTask() {
   const t = { id: uid(), title: '', note: '', importance: 2, minutes: 0, category: '', due: '', steps: [],
@@ -76,15 +138,41 @@ function celebrate(t) {
         h('h2', {}, 'Afgerond'),
         h('p', { class: 'td-done-title' }, t.title),
         h('p', { class: 'muted' }, n === 1 ? 'Je eerste afgeronde taak deze week.' : `Al ${n} taken afgerond deze week.`),
+        t.repeat ? h('p', { class: 'muted' }, `Deze maand ${log(t).filter(x => x >= startOfMonth()).length}× gedaan. Volgende keer: ${nextLabel(t).text.toLowerCase()}.`) : null,
         t.reward ? h('div', { class: 'td-reward' }, h('span', { class: 'muted' }, 'Je hebt verdiend'), h('strong', {}, t.reward)) : null,
         h('button', { class: 'td-primary', onclick: close }, 'Top'))));
   document.body.append(el);
 }
 
 function complete(t, done = true) {
-  t.done = done; t.doneAt = done ? Date.now() : 0; t.touched = Date.now();
+  const now = Date.now();
+  t.doneLog = log(t);
+  t.touched = now;
+  if (t.repeat) {
+    if (done) {
+      t.prevDue = t.nextDue;
+      t.doneLog.push(now); t.lastDone = now;
+      t.nextDue = nextOccurrence(t, t.nextDue > today() ? t.nextDue : today());
+      t.steps.forEach(s => { s.done = false; });   // fresh checklist for next time
+    } else if (doneToday(t)) {                      // undo today's tick
+      t.doneLog.pop(); t.lastDone = t.doneLog[t.doneLog.length - 1] || 0;
+      t.nextDue = t.prevDue || today();
+    }
+  } else {
+    t.done = done; t.doneAt = done ? now : 0;
+    if (done) t.doneLog.push(now); else t.doneLog.pop();
+  }
   todos.put(t);
   if (done) celebrate(t);
+}
+
+// Set or change how a task repeats.
+function setRepeat(t, repeat) {
+  t.repeat = repeat;
+  if (repeat === 'weekly' && !(t.weekdays && t.weekdays.length)) t.weekdays = [new Date().getDay()];
+  if (repeat === 'monthly' && !t.monthDay) t.monthDay = new Date().getDate();
+  t.nextDue = repeat ? nextOccurrence(t, addDays(today(), -1)) : '';
+  if (repeat) { t.done = false; t.due = ''; }
 }
 
 // ---------- 5 minute start timer ----------
@@ -133,6 +221,7 @@ function startTimer(t, onEnd) {
 // ---------- List ----------
 
 function renderList(view) {
+  seed();
   let filter = '';
   let showDone = false;
   const list = h('div', { class: 'list-wrap' });
@@ -143,8 +232,10 @@ function renderList(view) {
 
   const draw = () => {
     const all = todos.all();
-    const open = all.filter(t => !t.done && (!filter || t.category === filter));
-    const done = all.filter(t => t.done && (!filter || t.category === filter)).sort((a, b) => b.doneAt - a.doneAt);
+    const inFilter = t => !filter || t.category === filter;
+    const repeating = all.filter(t => t.repeat && inFilter(t)).sort((a, b) => a.nextDue.localeCompare(b.nextDue) || a.importance - b.importance);
+    const open = all.filter(t => !t.repeat && !t.done && inFilter(t));
+    const done = all.filter(t => !t.repeat && t.done && inFilter(t)).sort((a, b) => b.doneAt - a.doneAt);
 
     const used = [...new Set(all.filter(t => !t.done).map(t => t.category).filter(Boolean))];
     chips.hidden = used.length < 1;
@@ -154,7 +245,7 @@ function renderList(view) {
     const n = doneThisWeek();
     stat.replaceChildren(
       h('div', {}, h('strong', {}, String(n)), h('span', {}, 'afgerond deze week')),
-      h('div', {}, h('strong', {}, String(all.filter(t => !t.done).length)), h('span', {}, 'open')));
+      h('div', {}, h('strong', {}, String(all.filter(t => t.repeat ? t.nextDue <= today() : !t.done).length)), h('span', {}, 'open')));
 
     // Within each importance level: overdue first, then quick wins, then by due date, then oldest first.
     const order = (a, b) => {
@@ -169,17 +260,19 @@ function renderList(view) {
     });
 
     list.replaceChildren(
+      ...(repeating.length ? [h('h2', { class: 'section-title' }, 'Terugkerend'), h('div', { class: 'group' }, repeating.map(row))] : []),
       ...sections.flat(),
-      open.length ? '' : h('p', { class: 'empty' }, all.some(t => !t.done) ? 'Niets in deze categorie.' : 'Niets te doen. Tik op + om iets toe te voegen.'),
+      open.length || repeating.length ? '' : h('p', { class: 'empty' }, all.some(t => !t.done) ? 'Niets in deze categorie.' : 'Niets te doen. Tik op + om iets toe te voegen.'),
       done.length ? h('button', { class: 'td-done-toggle', onclick: () => { showDone = !showDone; draw(); } },
         `${showDone ? 'Verberg' : 'Toon'} afgerond (${done.length})`) : '',
       showDone && done.length ? h('div', { class: 'group' }, done.slice(0, 50).map(row)) : '',
       h('button', { class: 'td-why', onclick: whySheet }, 'Waarom werkt dit?'),
     );
-    count.textContent = open.length === 1 ? '1 taak' : `${open.length} taken`;
+    const c = open.length + repeating.length; count.textContent = c === 1 ? '1 taak' : `${c} taken`;
   };
 
   const row = t => {
+    if (t.repeat) return repeatRow(t);
     const due = dueLabel(t.due);
     const stale = !t.done && staleLabel(t);
     const step = nextStep(t);
@@ -200,6 +293,30 @@ function renderList(view) {
         !t.done && step ? h('div', { class: 'td-next' }, 'Volgende stap: ', step.text) : null,
         !t.done && !step && t.plan ? h('div', { class: 'td-next' }, t.plan) : null,
         stale ? h('div', { class: 'td-stale' }, stale, ' · maak de eerste stap kleiner') : null));
+  };
+
+  // Repeating task: ticked = done today. Can be ticked early (counts for the next planned day).
+  const repeatRow = t => {
+    const ticked = doneToday(t);
+    const next = nextLabel(t);
+    const steps = (t.steps || []).filter(s => s.text.trim());
+    const month = log(t).filter(x => x >= startOfMonth()).length;
+    const step = nextStep(t);
+    const meta = [
+      h('span', {}, repeatLabel(t)),
+      // Weekly tasks already say their day, so only show the date when it is close or when done.
+      next && (ticked || t.repeat !== 'weekly' || next.cls || next.text === 'Morgen')
+        ? h('span', { class: 'td-due ' + (ticked ? '' : next.cls) }, ticked ? `Volgende: ${next.text}` : next.text) : null,
+      steps.length && !ticked ? h('span', {}, `${steps.filter(s => s.done).length}/${steps.length} taken`) : null,
+      month ? h('span', {}, `${month}× deze maand`) : null,
+    ].filter(Boolean);
+    return h('div', { class: 'row td-row' + (ticked ? ' is-done' : '') },
+      h('button', { class: 'check' + (ticked ? ' done' : ''), 'aria-label': ticked ? 'Niet gedaan' : 'Gedaan',
+        onclick: () => { complete(t, !ticked); draw(); } }),
+      h('a', { class: 'td-row-main', href: `#/todos/${t.id}` },
+        h('div', { class: 'td-row-title' }, t.title),
+        h('div', { class: 'td-meta' }, meta),
+        !ticked && step && steps.some(s => s.done) ? h('div', { class: 'td-next' }, 'Volgende: ', step.text) : null));
   };
 
   const count = h('span', { class: 'toolbar-label' });
@@ -302,7 +419,7 @@ function renderDetail(view, id, isNew) {
   const stepsEl = h('div', { class: 'td-steps' });
   const progress = h('div', { class: 'td-progress' }, h('span'));
   const drawSteps = (focusId) => {
-    const real = t.steps.filter(s => s.text.trim());
+    const real = t.steps.filter(x => x.text.trim());
     const pct = real.length ? Math.round(100 * real.filter(s => s.done).length / real.length) : 0;
     progress.hidden = !real.length;
     progress.firstChild.style.width = pct + '%';
@@ -317,7 +434,13 @@ function renderDetail(view, id, isNew) {
       ta.addEventListener('blur', () => { if (!s.text.trim()) { t.steps = t.steps.filter(x => x !== s); save(); setTimeout(() => drawSteps(), 0); } });
       return h('div', { class: 'block is-check' + (s.done ? ' is-done' : ''), 'data-id': s.id },
         h('button', { class: 'check' + (s.done ? ' done' : ''), 'aria-label': 'Stap afvinken',
-          onclick: () => { s.done = !s.done; save(); drawSteps(); } }),
+          onclick: () => {
+            s.done = !s.done; save();
+            // Repeating task: ticking the last subtask finishes it for this time.
+            const real = t.steps.filter(x => x.text.trim());
+            if (t.repeat && s.done && real.every(x => x.done)) { complete(t, true); drawRepeat(); drawDone(); }
+            drawSteps();
+          } }),
         ta);
     }));
     stepsEl.querySelectorAll('textarea').forEach(autosize);
@@ -331,11 +454,57 @@ function renderDetail(view, id, isNew) {
 
   const title = field('title', { class: 'td-title', placeholder: 'Wat moet er gebeuren?' }, true);
   const doneBtn = h('button', { class: 'td-secondary' });
-  const drawDone = () => { doneBtn.textContent = t.done ? 'Markeer als niet afgerond' : 'Markeer als afgerond'; };
-  doneBtn.addEventListener('click', () => { complete(t, !t.done); drawDone(); });
+  const isDone = () => t.repeat ? doneToday(t) : t.done;
+  const drawDone = () => {
+    doneBtn.textContent = t.repeat
+      ? (doneToday(t) ? 'Vandaag gedaan (ongedaan maken)' : 'Gedaan')
+      : (t.done ? 'Markeer als niet afgerond' : 'Markeer als afgerond');
+  };
+  doneBtn.addEventListener('click', () => { complete(t, !isDone()); drawDone(); drawRepeat(); drawSteps(); });
+
+  // Repeat: Nooit / Dagelijks / Wekelijks (pick days) / Maandelijks (pick day of month)
+  const repeatEl = h('div');
+  const deadlineSection = h('div');
+  const stepsLabel = h('div', { class: 'td-label' });
+  const drawRepeat = () => {
+    const seg = h('div', { class: 'td-seg' }, REPEATS.map(([value, label]) =>
+      h('button', { class: (t.repeat || '') === value ? 'active' : '',
+        onclick: () => { setRepeat(t, value); save(); drawRepeat(); drawDone(); } }, label)));
+    const extra = [];
+    if (t.repeat === 'weekly') {
+      extra.push(h('div', { class: 'td-chips td-days' }, WEEKDAYS.map(([d, l]) =>
+        h('button', { class: 'td-chip' + (t.weekdays.includes(d) ? ' active' : ''), onclick: () => {
+          const has = t.weekdays.includes(d);
+          if (has && t.weekdays.length === 1) return;          // keep at least one day
+          t.weekdays = has ? t.weekdays.filter(x => x !== d) : [...t.weekdays, d];
+          if (!doneToday(t)) t.nextDue = nextOccurrence(t, addDays(today(), -1));
+          else t.nextDue = nextOccurrence(t, today());
+          save(); drawRepeat();
+        } }, l))));
+    }
+    if (t.repeat === 'monthly') {
+      const inp = h('input', { type: 'number', min: 1, max: 31, inputmode: 'numeric', class: 'td-daynum' });
+      inp.value = t.monthDay;
+      inp.addEventListener('change', () => {
+        t.monthDay = Math.min(31, Math.max(1, parseInt(inp.value) || 1));
+        t.nextDue = nextOccurrence(t, doneToday(t) ? today() : addDays(today(), -1));
+        save(); drawRepeat();
+      });
+      extra.push(h('div', { class: 'td-date-row td-month' }, 'Elke maand op dag', inp));
+    }
+    const next = t.repeat && nextLabel(t);
+    if (next) extra.push(h('p', { class: 'td-hint' }, `Volgende keer: ${next.text.toLowerCase()}. Je kunt hem ook op een andere dag afvinken.`));
+    repeatEl.replaceChildren(seg, ...extra);
+    deadlineSection.hidden = !!t.repeat;
+    stepsLabel.textContent = t.repeat ? 'Subtaken' : 'Stappen';
+  };
+  drawRepeat();
   drawDone();
 
   const section = (label, ...children) => h('div', { class: 'td-section' }, label ? h('div', { class: 'td-label' }, label) : null, ...children);
+
+  deadlineSection.append(section('Deadline', h('div', { class: 'td-date-row' }, dueInput,
+    h('button', { class: 'td-link', onclick: () => { t.due = ''; dueInput.value = ''; save(); drawDue(); } }, 'Wissen')), dueNote));
 
   const menu = () => actionSheet([
     { label: 'Taak verwijderen', danger: true, action: () => { todos.remove(t.id); t = null; location.hash = '#/todos'; } },
@@ -348,14 +517,14 @@ function renderDetail(view, id, isNew) {
     h('div', { class: 'page td-detail' },
       h('div', { class: 'td-card' }, title, field('note', { class: 'td-note', placeholder: 'Notitie' }, true)),
       h('button', { class: 'td-primary', onclick: () => { flush(); startTimer(t); } }, 'Start 5 minuten'),
+      h('div', { class: 'td-section' }, stepsLabel, progress, h('div', { class: 'td-card' }, stepsEl,
+        h('button', { class: 'td-link', onclick: () => addStep() }, '+ Toevoegen')),
+        h('p', { class: 'td-hint' }, 'Maak de eerste stap zo klein dat hij binnen 5 minuten kan.')),
+      section('Herhalen', repeatEl),
       section('Prioriteit', importance),
       section('Tijd nodig', minutes),
       section('Categorie', cats),
-      section('Deadline', h('div', { class: 'td-date-row' }, dueInput,
-        h('button', { class: 'td-link', onclick: () => { t.due = ''; dueInput.value = ''; save(); drawDue(); } }, 'Wissen')), dueNote),
-      section('Stappen', progress, h('div', { class: 'td-card' }, stepsEl,
-        h('button', { class: 'td-link', onclick: () => addStep() }, '+ Stap toevoegen')),
-        h('p', { class: 'td-hint' }, 'Maak de eerste stap zo klein dat hij binnen 5 minuten kan.')),
+      deadlineSection,
       section('Als-dan plan', h('div', { class: 'td-card' },
         field('plan', { placeholder: 'Als ik zaterdag ontbeten heb, dan…' }, true)),
         h('p', { class: 'td-hint' }, 'Wanneer en waar ga je beginnen?')),
