@@ -8,6 +8,7 @@ import shopping from './shopping.js';
 import workouts from './workouts.js';
 import agenda from './agenda.js';
 import todos from './todos.js';
+import habits from './habits.js';
 
 export default [
   notes,
@@ -16,4 +17,5 @@ export default [
   workouts,   // sport: gym, cardio, sports, weight + coach
   agenda,     // agenda linked to sport
   todos,      // prioritized personal todo list
+  habits,     // gewoontes: daily habits with a score out of 100
 ];
