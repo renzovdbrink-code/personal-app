@@ -1,4 +1,4 @@
-import modules from './modules/index.js';
+import modules, { TABS } from './modules/index.js';
 import { h, icon } from './ui.js';
 import settings from './settings.js';
 
@@ -21,8 +21,11 @@ function route() {
 function renderTabs(activeId, inDetail) {
   tabbar.hidden = modules.length < 2 || inDetail;
   if (tabbar.hidden) return;
-  tabbar.replaceChildren(...modules.map(m =>
-    h('a', { href: `#/${m.id}`, class: 'tab' + (m.id === activeId ? ' active' : '') },
+  // Modules that are not a tab (and Instellingen) live under Meer.
+  const active = TABS.includes(activeId) ? activeId : 'meer';
+  const tabs = TABS.map(id => all.find(m => m.id === id)).filter(Boolean);
+  tabbar.replaceChildren(...tabs.map(m =>
+    h('a', { href: `#/${m.id}`, class: 'tab' + (m.id === active ? ' active' : '') },
       icon(m.icon), h('span', {}, m.title))));
 }
 

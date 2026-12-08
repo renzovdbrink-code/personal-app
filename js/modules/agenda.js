@@ -462,3 +462,15 @@ export default {
     return renderList(view, a);
   },
 };
+
+// ---------- For the Vandaag screen ----------
+// Today's items with their status: [{ item, status, workout }]
+export function agendaOn(date = today()) {
+  return itemsOn(date).map(item => ({ item, status: status(item, date), workout: isWorkout(item.kind) }));
+}
+// Open an item the way the agenda does: due sport/weigh-ins go straight to logging.
+export function openAgendaItem(item, date = today()) {
+  if ((isWorkout(item.kind) || item.kind === 'weigh') && !isDone(item, date)) return markDone(item, date);
+  if (item.id === 'weigh') { location.hash = '#/agenda'; return; }
+  location.hash = `#/agenda/item/${item.id}/${date}`;
+}

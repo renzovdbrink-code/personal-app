@@ -719,3 +719,11 @@ export default {
     return () => { done(); if (cleanup) cleanup(); };
   },
 };
+
+// ---------- For the Vandaag screen ----------
+export function weekSummary() {
+  const st = getSettings();
+  const all = allSessions();
+  return { n: weekCounts(all, 1)[0].n, goal: st.goal, streak: streak(all, st.goal),
+    todaySessions: all.filter(s => s.date === today()) };
+}
