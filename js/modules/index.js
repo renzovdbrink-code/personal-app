@@ -9,6 +9,7 @@ import shopping from './shopping.js';
 import workouts from './workouts.js';
 import agenda from './agenda.js';
 import todos from './todos.js';
+import habits from './habits.js';
 import more from './more.js';
 
 // Tab bar, left to right. Everything else is under Meer.
@@ -22,5 +23,6 @@ export default [
   workouts,   // sport: gym, cardio, sports, weight + coach
   agenda,     // agenda linked to sport
   todos,      // prioritized personal todo list
+  habits,     // gewoontes: daily habits with a score out of 100
   more,       // Meer: list of everything not in TABS
 ];
