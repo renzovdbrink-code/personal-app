@@ -6,11 +6,13 @@ import notes from './notes.js';
 import recipes from './recipes.js';
 import shopping from './shopping.js';
 import workouts from './workouts.js';
+import agenda from './agenda.js';
 
 export default [
   notes,
   recipes,
   shopping,
   workouts,   // sport: gym, cardio, sports, weight + coach
+  agenda,     // agenda linked to sport
   // todos,     // prioritized personal todo list
 ];
