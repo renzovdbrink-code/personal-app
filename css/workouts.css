@@ -1,0 +1,101 @@
+/* Sport module. Uses a green accent inside its own screens. */
+.wo-view { --accent: #248a3d; --wo-soft: #e3f5e8; --wo-warn: #c93400; }
+@media (prefers-color-scheme: dark) { .wo-view { --accent: #30d158; --wo-soft: #12301b; --wo-warn: #ff9f0a; } }
+
+.wo-nav-right { display: flex; }
+.wo .group + .group { margin-top: 0; }
+.wo-pad { padding: 12px 12px 8px; }
+
+.wo-banner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px;
+  background: var(--wo-soft); color: var(--text); font-size: 15px; }
+.wo-banner > .icon { color: var(--accent); width: 28px; height: 28px; }
+.wo-banner > span:nth-child(2) { flex: 1; }
+.wo-banner > .icon:last-child { width: 18px; height: 18px; color: var(--muted); }
+
+.wo-week { padding: 14px 16px 12px; }
+.wo-week-head { display: flex; align-items: baseline; gap: 8px; }
+.wo-big { font-size: 34px; font-weight: 700; }
+.wo-big small { font-size: 20px; color: var(--muted); font-weight: 600; }
+.wo-streak { margin-left: auto; color: var(--accent); font-weight: 600; font-size: 15px; }
+.wo-days { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 10px; text-align: center; }
+.wo-day { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+.wo-day.today .wo-day-name { color: var(--text); font-weight: 700; }
+.wo-day-dot { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--sep); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; }
+.wo-day-dot.on { background: var(--accent); border-color: var(--accent); }
+
+.wo-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.wo-quick { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 4px 10px; background: var(--card); border-radius: 12px; font-size: 13px; font-weight: 600; }
+.wo-quick .icon { width: 28px; height: 28px; color: var(--accent); }
+.wo-quick:active { background: var(--field); }
+
+.wo-tips { display: flex; flex-direction: column; gap: 8px; }
+.wo-tip { display: flex; gap: 10px; align-items: flex-start; background: var(--card); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+.wo-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--muted); }
+.wo-tip.good .wo-dot { background: var(--accent); }
+.wo-tip.warn .wo-dot { background: var(--wo-warn); }
+.wo-more { display: block; color: var(--accent); font-size: 15px; margin: 10px 4px 0; }
+
+.wo-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+.wo-row > .icon { width: 18px; height: 18px; color: var(--muted); flex: none; }
+.wo-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wo-kind { flex: none; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--wo-soft); color: var(--accent); }
+.wo-kind .icon { width: 20px; height: 20px; }
+.wo-pick { padding: 14px 16px; }
+
+.wo-meta { display: flex; flex-direction: column; gap: 6px; margin: 0 4px 12px; font-size: 14px; }
+.wo-date { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-align: left; }
+.wo-ex { padding: 10px 16px; display: grid; grid-template-columns: 24px 1fr; column-gap: 12px; position: relative; }
+.wo-ex + .wo-ex::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; border-top: .5px solid var(--sep); }
+.wo-ex .check { margin-top: 2px; }
+.wo-ex-main { min-width: 0; }
+.wo-ex .row-title { font-weight: 500; }
+.wo-ex.on .row-title { font-weight: 600; }
+.wo-ex .row-sub { font-size: 14px; }
+.wo-ex-inputs { grid-column: 2; display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.wo-num { width: 72px; font: inherit; font-weight: 600; text-align: center; color: var(--text); background: var(--field); border: 0; border-radius: 8px; padding: 6px 4px; }
+.wo-num.small { width: 60px; font-weight: 400; }
+.wo-num.big { font-size: 22px; }
+.wo-step { width: 34px; height: 34px; border-radius: 50%; background: var(--wo-soft); color: var(--accent); font-size: 20px; font-weight: 600; flex: none; }
+.wo-pr { color: var(--accent); font-weight: 700; font-size: 14px; }
+.wo-done { display: block; width: 100%; margin: 16px 0 8px; padding: 14px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; text-align: center; }
+
+.wo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.wo-chip { padding: 8px 14px; border-radius: 18px; background: var(--card); font-size: 15px; }
+.wo-chip.on { background: var(--accent); color: #fff; font-weight: 600; }
+
+.wo-form .wo-field { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; position: relative; min-height: 48px; }
+.wo-form .wo-field + .wo-field::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--sep); }
+.wo-form .wo-date { text-align: right; }
+
+.wo-line { display: flex; align-items: center; gap: 12px; }
+.wo-line > span:first-child { flex: 1; }
+.wo-del { color: var(--muted); width: 32px; height: 32px; display: grid; place-items: center; }
+.wo-del .icon { width: 20px; height: 20px; }
+.wo-row-actions { display: flex; gap: 6px; align-items: center; }
+
+.wo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.wo-stat { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.wo-stat b { font-size: 22px; }
+.wo-stat .small { margin: 0; font-size: 12px; }
+.wo-trend { font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.wo-trend.up { color: var(--accent); }
+.wo-trend.down { color: var(--wo-warn); }
+
+.wo-chart { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.wo-chart .grid { stroke: var(--sep); stroke-width: .5; }
+.wo-chart .axis { fill: var(--muted); font-size: 10px; }
+.wo-chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.wo-chart .end { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.wo-chart .cross { stroke: var(--muted); stroke-width: 1; }
+.wo-chart .bar { fill: color-mix(in srgb, var(--accent) 40%, var(--card)); }
+.wo-chart .bar.hit { fill: var(--accent); }
+.wo-chart .goal { stroke: var(--text); stroke-width: 1; stroke-dasharray: 4 3; opacity: .5; }
+.wo-chart-label { font-size: 13px; color: var(--muted); text-align: center; margin-top: 4px; min-height: 18px; }
+.wo-week-head { flex-wrap: nowrap; white-space: nowrap; }
+.wo-week-head .muted { font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
+.wo-meta .wo-date { font-size: 15px; }
+.wo-ex-inputs { gap: 6px; flex-wrap: wrap; }
+.wo-ex-inputs .wo-num { width: 66px; }
+.wo-ex-inputs .wo-num.small { width: 56px; }
+.wo-step { width: 32px; height: 32px; }
+.wo-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; } .wo-weekdays .wo-chip { padding: 8px 0; }

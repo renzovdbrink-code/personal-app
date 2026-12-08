@@ -5,11 +5,12 @@
 import notes from './notes.js';
 import recipes from './recipes.js';
 import shopping from './shopping.js';
+import workouts from './workouts.js';
 
 export default [
   notes,
   recipes,
   shopping,
-  // workouts,  // progress tracking + coach
+  workouts,   // sport: gym, cardio, sports, weight + coach
   // todos,     // prioritized personal todo list
 ];
