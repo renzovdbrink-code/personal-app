@@ -1,0 +1,69 @@
+/* Taken (todo list) module */
+.td-stat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.td-stat > div { background: var(--card); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; }
+.td-stat strong { font-size: 26px; line-height: 1.1; }
+.td-stat span { font-size: 13px; color: var(--muted); }
+
+.td-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+.td-chips::-webkit-scrollbar { display: none; }
+.td-chips.wrap { flex-wrap: wrap; overflow: visible; }
+.td-chip { flex: none; padding: 6px 14px; border-radius: 16px; background: var(--card); font-size: 15px; }
+.td-chip.active { background: var(--accent); color: #000; font-weight: 600; }
+.td-chip-input { flex: 1 1 140px; min-width: 120px; padding: 6px 14px; border-radius: 16px; border: 1px dashed var(--sep);
+  background: none; color: var(--text); font: inherit; font-size: 15px; outline: none; }
+
+.td-row { display: flex; align-items: flex-start; gap: 12px; }
+.td-row .check { margin-top: 1px; }
+.td-row-main { flex: 1; min-width: 0; }
+.td-row-title { font-weight: 600; }
+.td-row.is-done .td-row-title { color: var(--muted); text-decoration: line-through; font-weight: 400; }
+.td-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; color: var(--muted); margin-top: 2px; }
+.td-tag.quick { color: #34c759; font-weight: 600; }
+.td-due.soon { color: var(--accent); }
+.td-due.late { color: var(--danger); }
+.td-next { font-size: 14px; color: var(--text); opacity: .8; margin-top: 2px; }
+.td-stale { font-size: 13px; color: #ff9500; margin-top: 2px; }
+.td-done-toggle, .td-why { display: block; margin: 20px auto 0; color: var(--accent); font-size: 15px; }
+.td-why { color: var(--muted); font-size: 13px; text-decoration: underline; }
+
+.td-detail { padding-top: 4px; padding-bottom: 40vh; }
+.td-card { background: var(--card); border-radius: 12px; padding: 10px 16px; }
+.td-card textarea, .td-card input:not(.td-chip-input) { display: block; width: 100%; border: 0; outline: none; resize: none; overflow: hidden;
+  background: none; color: var(--text); font: inherit; padding: 4px 0; }
+.td-title { font-size: 22px !important; font-weight: 700 !important; }
+.td-note { color: var(--muted) !important; font-size: 15px !important; }
+.td-section { margin-top: 18px; }
+.td-label { font-size: 13px; text-transform: uppercase; color: var(--muted); margin: 0 4px 6px; letter-spacing: .3px; }
+.td-hint { font-size: 13px; color: var(--muted); margin: 6px 4px 0; }
+.td-seg { display: flex; background: var(--field); border-radius: 9px; padding: 2px; }
+.td-seg button { flex: 1; padding: 7px 2px; border-radius: 7px; font-size: 14px; white-space: nowrap; }
+.td-seg button.active { background: var(--card); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.td-date-row { display: flex; align-items: center; gap: 12px; }
+.td-date { flex: 1; background: var(--card); border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; color: var(--text); min-height: 44px; }
+.td-link { color: var(--accent); padding: 8px 0; font-size: 16px; }
+.td-steps .block { gap: 10px; }
+.td-steps textarea { flex: 1; border: 0; outline: none; resize: none; overflow: hidden; background: none; color: var(--text); font: inherit; padding: 4px 0; }
+.td-progress { height: 6px; border-radius: 3px; background: var(--field); overflow: hidden; margin: 0 4px 8px; }
+.td-progress span { display: block; height: 100%; background: #34c759; transition: width .3s; }
+
+.td-primary, .td-secondary { display: block; width: 100%; padding: 14px; border-radius: 12px; font-size: 17px; font-weight: 600; margin-top: 14px; }
+.td-primary { background: var(--accent); color: #000; }
+.td-secondary { background: var(--card); color: var(--accent); }
+
+.td-card h2 { margin: 6px 0 4px; font-size: 22px; text-align: center; }
+.td-card > p { text-align: center; margin: 4px 0; }
+.td-done-title { font-weight: 600; }
+.td-done-mark { width: 52px; height: 52px; border-radius: 50%; background: #34c759; margin: 10px auto 4px; position: relative; }
+.td-done-mark::after { content: ""; position: absolute; left: 19px; top: 11px; width: 11px; height: 22px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.td-reward { margin: 12px 0 0; padding: 12px; border-radius: 10px; background: var(--field); text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.td-why-card { max-height: 80vh; overflow-y: auto; }
+.td-why-item { margin-top: 12px; }
+.td-why-item p { margin: 2px 0 0; font-size: 15px; color: var(--muted); }
+
+.td-timer { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; justify-content: center;
+  padding: calc(var(--safe-top) + 20px) 28px calc(var(--safe-bottom) + 20px); text-align: center; animation: fade .2s; }
+.td-timer h2 { margin: 4px 0; font-size: 24px; }
+.td-timer-step { font-size: 16px; }
+.td-timer-time { font-size: 84px; font-weight: 200; font-variant-numeric: tabular-nums; margin: 24px 0 8px; }
+.td-timer-msg { color: var(--muted); min-height: 3em; }
+.td-timer-actions { margin-top: 12px; }
