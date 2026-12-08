@@ -51,7 +51,7 @@ function renderList(view) {
     const pinned = all.filter(n => n.pinned), rest = all.filter(n => !n.pinned);
 
     const section = (title, items) => items.length ? [
-      title && h('h2', { class: 'section-title' }, title),
+      title ? h('h2', { class: 'section-title' }, title) : null,
       h('div', { class: 'group' }, items.map(row)),
     ] : [];
 

@@ -1,6 +1,6 @@
 // Offline support: serve the app from cache, refresh the cache in the background.
 // Bump VERSION when you change files so phones pick up the new version.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = `notes-${VERSION}`;
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'css/groceries.css',

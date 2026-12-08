@@ -1,5 +1,17 @@
 // Small DOM helpers shared by all modules.
 
+// The browser's own append/prepend/replaceChildren turn null and false into the
+// text "null"/"false". Screens often pass `cond ? h(...) : null`, so skip empty
+// values (and flatten arrays) once here for the whole app.
+for (const proto of [Element.prototype, DocumentFragment.prototype]) {
+  for (const name of ['append', 'prepend', 'replaceChildren']) {
+    const native = proto[name];
+    proto[name] = function (...nodes) {
+      return native.apply(this, nodes.flat(Infinity).filter(n => n != null && n !== false));
+    };
+  }
+}
+
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
